@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "cors": "^2.8.5",
+    "docs-to-pdf": "^1.4.0",
+    "docx2pdf-converter": "^2.1.1",
     "docxtemplater": "^3.60.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

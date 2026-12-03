@@ -23,7 +23,8 @@ export async function generateDocuments(req, res, next) {
       psp: req.body.psp?.trim(),
       forms: Array.isArray(req.body.forms) ? req.body.forms : (req.body.forms?.trim().split(",").map(f => f.trim()) || []),
       templates: req.files.map(f => f.buffer),
-      data: data
+      data: data,
+      convertToPdf: req.body.convertToPdf === "true" || req.body.convertToPdf === true
     };
 
     // بررسی فیلدهای مورد نیاز
@@ -40,11 +41,16 @@ export async function generateDocuments(req, res, next) {
         psp: request.psp,
         forms: request.forms,
         template: request.templates[0],
-        data: request.data
+        data: request.data,
+        convertToPdf: request.convertToPdf
       });
 
+      const contentType = request.convertToPdf 
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
       res.status(200);
-      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Type", contentType);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Length", buffer.length);
@@ -56,7 +62,8 @@ export async function generateDocuments(req, res, next) {
         psp: request.psp,
         forms: request.forms,
         templates: request.templates,
-        data: request.data
+        data: request.data,
+        convertToPdf: request.convertToPdf
       });
 
       res.status(200);
@@ -95,7 +102,8 @@ export async function generateAndDisplay(req, res, next) {
       psp: req.body.psp?.trim(),
       forms: Array.isArray(req.body.forms) ? req.body.forms : (req.body.forms?.trim().split(",").map(f => f.trim()) || []),
       templates: req.files.map(f => f.buffer),
-      data: data
+      data: data,
+      convertToPdf: req.body.convertToPdf === "true" || req.body.convertToPdf === true
     };
 
     // بررسی فیلدهای مورد نیاز
@@ -112,11 +120,16 @@ export async function generateAndDisplay(req, res, next) {
         psp: request.psp,
         forms: request.forms,
         template: request.templates[0],
-        data: request.data
+        data: request.data,
+        convertToPdf: request.convertToPdf
       });
 
+      const contentType = request.convertToPdf 
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
       res.status(200);
-      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      res.setHeader("Content-Type", contentType);
       res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Length", buffer.length);
@@ -128,7 +141,8 @@ export async function generateAndDisplay(req, res, next) {
         psp: request.psp,
         forms: request.forms,
         templates: request.templates,
-        data: request.data
+        data: request.data,
+        convertToPdf: request.convertToPdf
       });
 
       res.status(200);

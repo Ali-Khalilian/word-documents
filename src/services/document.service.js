@@ -1,4 +1,5 @@
 import { renderDocx } from "./template.service.js";
+import { convertDocxToPdf } from "./pdf.service.js";
 import { AppError } from "../utils/app-error.js";
 import JSZip from "jszip";
 
@@ -21,9 +22,18 @@ export async function generateDocx(request) {
   try {
     const docxBuffer = renderDocx(request.template, request.data);
     
+    // اگر convertToPdf درخواست شده
+    let outputBuffer = docxBuffer;
+    let extension = "docx";
+    
+    if (request.convertToPdf) {
+      outputBuffer = await convertDocxToPdf(docxBuffer);
+      extension = "pdf";
+    }
+    
     return {
-      buffer: docxBuffer,
-      filename: `${formName}.docx`
+      buffer: outputBuffer,
+      filename: `${formName}.${extension}`
     };
   } catch (error) {
     if (error instanceof AppError) throw error;
@@ -48,6 +58,7 @@ export async function generateMultipleDocx(request) {
   console.log("📋 Request Details:");
   console.log(`   Templates: ${request.templates.length}`);
   console.log(`   Forms: ${request.forms.join(", ")}`);
+  console.log(`   Convert to PDF: ${request.convertToPdf || false}`);
   console.log(`   Data keys: ${Object.keys(request.data).join(", ")}`);
 
   try {
@@ -62,16 +73,24 @@ export async function generateMultipleDocx(request) {
       
       console.log(`📄 Processing: ${i} -> template[${i}] with form name: ${form}`);
       
-      const docxBuffer = renderDocx(template, request.data);
+      let buffer = renderDocx(template, request.data);
+      let extension = "docx";
       
-      let fileName = `${form}.docx`;
+      // اگر convertToPdf درخواست شده
+      if (request.convertToPdf) {
+        console.log(`   🔄 Converting to PDF...`);
+        buffer = await convertDocxToPdf(buffer);
+        extension = "pdf";
+      }
+      
+      let fileName = `${form}.${extension}`;
       if (request.templates.length > 1 || request.forms.length > 1) {
-        fileName = `${form}_${fileIndex}.docx`;
+        fileName = `${form}_${fileIndex}.${extension}`;
       }
       
       console.log(`💾 Saving as: ${fileName}`);
       
-      zip.file(fileName, docxBuffer);
+      zip.file(fileName, buffer);
       fileIndex++;
     }
 
