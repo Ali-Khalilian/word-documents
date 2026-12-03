@@ -1,0 +1,25 @@
+{
+  "name": "psp-document-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generate PSP-specific PDF forms from DOCX templates and return them as a ZIP archive.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "docxtemplater": "^3.60.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jszip": "^3.10.2",
+    "multer": "^2.5.0",
+    "pizzip": "^3.1.7",
+    "zod": "^4.6.7"
+  }
+}
